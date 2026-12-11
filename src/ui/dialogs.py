@@ -110,7 +110,7 @@ class BorrowDialog(QDialog):
     def values(self) -> tuple:
         return (self.bid.text(), self.name.text(), self.role.currentText(),
                 self.purpose.text(), qdate_text(self.due.date()))
-
+      
 
 class ItemFormDialog(QDialog):
     """F1 + F2: add item with specifications and a real image (JPG/PNG, <= 2 MB)."""
