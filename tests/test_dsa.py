@@ -63,7 +63,6 @@ class TestAVL(unittest.TestCase):
         self.assertEqual(t.search(40), "new")
         self.assertEqual(len(t), 6)
 
-
 class TestTrie(unittest.TestCase):
     def test_all(self):
         t = Trie()
@@ -85,7 +84,6 @@ class TestTrie(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.insert("", 1)
 
-
 class TestQueue(unittest.TestCase):
     def test_all(self):
         q = Queue()
@@ -104,7 +102,6 @@ class TestQueue(unittest.TestCase):
         self.assertTrue(q.is_empty())
         q.enqueue("z")
         self.assertEqual(len(q), 1)
-
 
 class TestStack(unittest.TestCase):
     def test_all(self):
@@ -175,7 +172,6 @@ class TestSortAndSearch(unittest.TestCase):
         self.assertEqual(binary_search(a, 4), -1)
         self.assertEqual(binary_search([], 1), -1)
         self.assertEqual(binary_search([(1, "a"), (2, "b")], 2, key=lambda p: p[0]), 1)
-
 
 if __name__ == "__main__":
     unittest.main()
