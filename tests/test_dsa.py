@@ -63,6 +63,30 @@ class TestAVL(unittest.TestCase):
         self.assertEqual(t.search(40), "new")
         self.assertEqual(len(t), 6)
 
+    def test_empty_tree(self):
+        t = AVLTree()
+        self.assertEqual(len(t), 0)
+        self.assertEqual(t.height(), 0)
+        self.assertTrue(t.is_balanced())
+        self.assertIsNone(t.search(1))
+        self.assertEqual(t.search(1, "missing"), "missing")
+        self.assertFalse(t.delete(1))
+        self.assertEqual(t.in_order_traversal(), [])
+        self.assertEqual(t.range_query(0, 10), [])
+
+    def test_delete_down_to_empty(self):
+        t = AVLTree()
+        for k in [5, 2, 8, 1, 9]:
+            t.insert(k, k)
+        for k in [5, 2, 8, 1, 9]:
+            self.assertTrue(t.delete(k))
+            self.assertTrue(t.is_balanced())
+        self.assertEqual(len(t), 0)
+        self.assertEqual(t.height(), 0)
+        t.insert(3, "again")  # the tree is still usable
+        self.assertEqual(t.search(3), "again")
+
+
 class TestTrie(unittest.TestCase):
     def test_all(self):
         t = Trie()
@@ -84,6 +108,7 @@ class TestTrie(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.insert("", 1)
 
+
 class TestQueue(unittest.TestCase):
     def test_all(self):
         q = Queue()
@@ -102,6 +127,7 @@ class TestQueue(unittest.TestCase):
         self.assertTrue(q.is_empty())
         q.enqueue("z")
         self.assertEqual(len(q), 1)
+
 
 class TestStack(unittest.TestCase):
     def test_all(self):
@@ -136,6 +162,28 @@ class TestHeap(unittest.TestCase):
         h.heapify([])
         self.assertTrue(h.is_empty())
 
+    def test_empty_and_single(self):
+        h = MinHeap()
+        self.assertTrue(h.is_empty())
+        self.assertEqual(len(h), 0)
+        with self.assertRaises(IndexError):
+            h.peek_min()
+        h.insert(7, "only")
+        self.assertEqual(h.peek_min(), (7, "only"))
+        self.assertEqual(h.extract_min(), (7, "only"))
+        with self.assertRaises(IndexError):
+            h.extract_min()
+
+    def test_equal_priorities(self):
+        h = MinHeap()
+        for name in ["a", "b", "c"]:
+            h.insert(1, name)
+        self.assertEqual(len(h), 3)
+        self.assertEqual(h.extract_min()[0], 1)
+        self.assertEqual(h.extract_min()[0], 1)
+        self.assertEqual(h.extract_min()[0], 1)
+        self.assertTrue(h.is_empty())
+
 
 class TestLinkedList(unittest.TestCase):
     def test_all(self):
@@ -150,6 +198,19 @@ class TestLinkedList(unittest.TestCase):
         self.assertEqual(list(ll.traverse()), [1, 2, 3, 7])
         self.assertEqual(len(ll), 4)
         self.assertEqual(ll.find(lambda v: v > 2), 3)
+
+    def test_empty_and_single(self):
+        ll = LinkedList()
+        self.assertEqual(len(ll), 0)
+        self.assertEqual(list(ll.traverse()), [])
+        self.assertIsNone(ll.find(lambda v: True))
+        self.assertIsNone(ll.remove(lambda v: True))
+        ll.insert("x")
+        self.assertEqual(ll.remove(lambda v: v == "x"), "x")
+        self.assertEqual(len(ll), 0)
+        ll.insert("y")  # head and tail were reset correctly
+        self.assertEqual(list(ll.traverse()), ["y"])
+        self.assertEqual(len(ll), 1)
 
 
 class TestSortAndSearch(unittest.TestCase):
@@ -171,7 +232,27 @@ class TestSortAndSearch(unittest.TestCase):
         self.assertEqual(binary_search(a, 7), 3)
         self.assertEqual(binary_search(a, 4), -1)
         self.assertEqual(binary_search([], 1), -1)
-        self.assertEqual(binary_search([(1, "a"), (2, "b")], 2, key=lambda p: p[0]), 1)
+        pairs = [(1, "a"), (2, "b")]
+        self.assertEqual(binary_search(pairs, 2, key=lambda p: p[0]), 1)
+
+    def test_merge_sort_errors_and_boundaries(self):
+        with self.assertRaises(TypeError):
+            merge_sort([1, "a", 2])  # values cannot be compared
+        single = [5]
+        result = merge_sort(single)
+        self.assertEqual(result, [5])
+        self.assertIsNot(result, single)  # always a new list
+        self.assertEqual(merge_sort([2, 2, 2]), [2, 2, 2])
+        self.assertEqual(merge_sort([1, 2, 3]), [1, 2, 3])  # sorted input
+
+    def test_binary_search_boundaries(self):
+        a = [10, 20, 30]
+        self.assertEqual(binary_search(a, 5), -1)    # below the range
+        self.assertEqual(binary_search(a, 99), -1)   # above the range
+        self.assertEqual(binary_search([4], 4), 0)
+        self.assertEqual(binary_search([4], 5), -1)
+        self.assertEqual(binary_search(a, 30), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
