@@ -5,6 +5,7 @@ import shutil
 import sqlite3
 import tempfile
 import zipfile
+from contextlib import closing
 from pathlib import Path, PurePosixPath
 
 from src.app_paths import Paths
@@ -55,7 +56,9 @@ def create_backup(
         ) as temp_dir:
             snapshot_path = Path(temp_dir) / DATABASE_FILENAME
 
-            with sqlite3.connect(str(snapshot_path)) as snapshot:
+            with closing(
+                sqlite3.connect(str(snapshot_path))
+            ) as snapshot:
                 db_conn.backup(snapshot)
 
             with tempfile.NamedTemporaryFile(
@@ -360,7 +363,7 @@ def _verify_sqlite(path: Path) -> None:
         O(n), depending on the database size and integrity check.
     """
     try:
-        with sqlite3.connect(str(path)) as connection:
+        with closing(sqlite3.connect(str(path))) as connection:
             result = connection.execute(
                 "PRAGMA integrity_check"
             ).fetchone()
